@@ -1,0 +1,38 @@
+[project]
+name = "comfyui-triposf"
+description = "ComfyUI wrapper for TripoSF: high-resolution 3D mesh reconstruction (up to 1024³) with arbitrary topology support including open surfaces."
+version = "0.0.1"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+
+dependencies = [
+    # Core dependencies
+    "trimesh>=4.5.0",
+    "open3d>=0.18.0",
+    "numpy>=1.22.0",
+    "omegaconf>=2.3.0",
+    "safetensors",
+
+    # HuggingFace for model downloading
+    "huggingface-hub",
+
+    # Note: TripoSF requires additional dependencies that should be installed separately:
+    # - torch-scatter>=2.1.0
+    # - spconv
+    # - flash-attn>=2.5.0
+]
+
+[project.urls]
+Repository = "https://github.com/PozzettiAndrea/ComfyUI-TripoSF"
+Documentation = "https://github.com/PozzettiAndrea/ComfyUI-TripoSF#readme"
+"Bug Tracker" = "https://github.com/PozzettiAndrea/ComfyUI-TripoSF/issues"
+
+# ComfyUI Registry configuration
+[tool.comfy]
+PublisherId = "pznodes"
+DisplayName = "TripoSF"
+Icon = ""
+
+[build-system]
+requires = ["setuptools>=45", "wheel"]
+build-backend = "setuptools.build_meta"
