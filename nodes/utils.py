@@ -191,3 +191,74 @@ def cleanup_temp_file(path: str):
             os.remove(path)
     except Exception:
         pass  # Ignore cleanup errors
+
+
+def normalize_points(points: np.ndarray) -> np.ndarray:
+    """
+    Normalize point cloud to fit in [-0.5, 0.5] bounding box.
+
+    Args:
+        points: Nx3 numpy array of point coordinates
+
+    Returns:
+        Normalized points (copy)
+    """
+    points = points.copy()
+
+    # Center the points
+    center = (points.max(axis=0) + points.min(axis=0)) / 2
+    points = points - center
+
+    # Scale to fit in [-0.5, 0.5]
+    scale = np.max(np.abs(points)) * 2
+    if scale > 0:
+        points = points / scale * 0.5
+
+    # Clip to valid range
+    points = np.clip(points, -0.5 + 1e-6, 0.5 - 1e-6)
+
+    return points
+
+
+def estimate_normals_open3d(points: np.ndarray, k_neighbors: int = 30) -> np.ndarray:
+    """
+    Estimate normals for a point cloud using open3d PCA.
+
+    Args:
+        points: Nx3 numpy array of point coordinates
+        k_neighbors: Number of neighbors for normal estimation
+
+    Returns:
+        Nx3 numpy array of estimated normals
+    """
+    import open3d as o3d
+
+    pcd = o3d.geometry.PointCloud()
+    pcd.points = o3d.utility.Vector3dVector(points)
+    pcd.estimate_normals(
+        search_param=o3d.geometry.KDTreeSearchParamKNN(knn=k_neighbors)
+    )
+    # Orient normals consistently
+    pcd.orient_normals_consistent_tangent_plane(k=k_neighbors)
+
+    return np.asarray(pcd.normals).astype(np.float32)
+
+
+def is_pointcloud(geometry) -> bool:
+    """
+    Check if a trimesh geometry is a point cloud (no faces).
+
+    Args:
+        geometry: trimesh.Trimesh or trimesh.PointCloud
+
+    Returns:
+        True if pointcloud, False if mesh
+    """
+    if hasattr(geometry, 'faces'):
+        faces = geometry.faces
+        if faces is None:
+            return True
+        if hasattr(faces, '__len__') and len(faces) == 0:
+            return True
+        return False
+    return True

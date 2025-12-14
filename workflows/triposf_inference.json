@@ -1,8 +1,8 @@
 {
   "id": "634affea-1554-462f-8bcf-2d542f2c6f1b",
   "revision": 0,
-  "last_node_id": 6,
-  "last_link_id": 6,
+  "last_node_id": 12,
+  "last_link_id": 14,
   "nodes": [
     {
       "id": 1,
@@ -39,24 +39,145 @@
       ]
     },
     {
-      "id": 2,
-      "type": "TripoSFPreprocess",
+      "id": 9,
+      "type": "GeomPackPreviewMeshVTK",
       "pos": [
-        521.84375,
-        328.640625
+        363.25097762643026,
+        586.9470909868838
+      ],
+      "size": [
+        512,
+        702
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "trimesh",
+          "type": "TRIMESH",
+          "link": 12
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "cnr_id": "comfyui-geometrypack",
+        "ver": "ae825819eb31449e00a2ce1e749f31654045dfaf",
+        "Node name for S&R": "GeomPackPreviewMeshVTK"
+      },
+      "widgets_values": [
+        "fields",
+        ""
+      ]
+    },
+    {
+      "id": 5,
+      "type": "GeomPackLoadMesh",
+      "pos": [
+        -80.652734375,
+        287.198046875
       ],
       "size": [
         270,
-        106
+        78
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "mesh",
+          "type": "TRIMESH",
+          "links": [
+            11
+          ]
+        },
+        {
+          "name": "texture",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-geometrypack",
+        "ver": "d19c31ebf956a107b3b543e9e686f438e8cf9cd2",
+        "Node name for S&R": "GeomPackLoadMesh",
+        "aux_id": "PozzettiAndrea/ComfyUI-GeometryPack"
+      },
+      "widgets_values": [
+        "3d/fandisk.ply"
+      ]
+    },
+    {
+      "id": 10,
+      "type": "GeomPackAddNormalsToPointCloud",
+      "pos": [
+        -123.19394424856996,
+        583.840450361884
+      ],
+      "size": [
+        305.07421875,
+        198
       ],
       "flags": {},
       "order": 2,
       "mode": 0,
       "inputs": [
         {
+          "name": "pointcloud",
+          "type": "TRIMESH",
+          "link": 11
+        }
+      ],
+      "outputs": [
+        {
+          "name": "pointcloud_with_normals",
+          "type": "TRIMESH",
+          "links": [
+            12,
+            13
+          ]
+        },
+        {
+          "name": "info",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfyui-geometrypack",
+        "ver": "24bf158be5320819721dee2a366aa2f8f969e621",
+        "Node name for S&R": "GeomPackAddNormalsToPointCloud"
+      },
+      "widgets_values": [
+        "open3d_knn",
+        30,
+        0.05,
+        5,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 2,
+      "type": "TripoSFPreprocess",
+      "pos": [
+        500.96953125,
+        379.76054687499993
+      ],
+      "size": [
+        270,
+        106
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
           "name": "mesh",
           "type": "TRIMESH",
-          "link": 4
+          "link": 13
         }
       ],
       "outputs": [
@@ -80,57 +201,50 @@
       ]
     },
     {
-      "id": 5,
-      "type": "GeomPackLoadMesh",
+      "id": 12,
+      "type": "GeomPackPreviewMeshVTK",
       "pos": [
-        67.25,
-        362.53515625
+        1241.9189463764303,
+        298.8287316118838
       ],
       "size": [
-        270,
-        78
+        512,
+        694
       ],
       "flags": {},
-      "order": 1,
+      "order": 6,
       "mode": 0,
-      "inputs": [],
-      "outputs": [
+      "inputs": [
         {
-          "name": "mesh",
+          "name": "trimesh",
           "type": "TRIMESH",
-          "links": [
-            4,
-            5
-          ]
-        },
-        {
-          "name": "texture",
-          "type": "IMAGE",
-          "links": null
+          "link": 14
         }
       ],
+      "outputs": [],
       "properties": {
         "cnr_id": "comfyui-geometrypack",
-        "ver": "d19c31ebf956a107b3b543e9e686f438e8cf9cd2",
-        "Node name for S&R": "GeomPackLoadMesh"
+        "ver": "24bf158be5320819721dee2a366aa2f8f969e621",
+        "Node name for S&R": "GeomPackPreviewMeshVTK"
       },
       "widgets_values": [
-        "3d/Stanford_Bunny.stl"
+        "fields",
+        ""
       ]
     },
     {
       "id": 3,
       "type": "TripoSFProcess",
       "pos": [
-        844.3984375,
-        250.53515625
+        863.665625,
+        304.46093750000006
       ],
       "size": [
         270,
         126
       ],
       "flags": {},
-      "order": 3,
+      "order": 5,
       "mode": 0,
       "inputs": [
         {
@@ -149,7 +263,7 @@
           "name": "mesh",
           "type": "TRIMESH",
           "links": [
-            6
+            14
           ]
         }
       ],
@@ -159,49 +273,9 @@
         "Node name for S&R": "TripoSFProcess"
       },
       "widgets_values": [
-        false,
-        2029336713,
-        "randomize"
-      ]
-    },
-    {
-      "id": 6,
-      "type": "GeomPackPreviewMeshDual",
-      "pos": [
-        1199.609375,
-        287.93359375
-      ],
-      "size": [
-        768,
-        826
-      ],
-      "flags": {},
-      "order": 4,
-      "mode": 0,
-      "inputs": [
-        {
-          "name": "mesh_1",
-          "type": "TRIMESH",
-          "link": 5
-        },
-        {
-          "name": "mesh_2",
-          "type": "TRIMESH",
-          "link": 6
-        }
-      ],
-      "outputs": [],
-      "properties": {
-        "cnr_id": "comfyui-geometrypack",
-        "ver": "d19c31ebf956a107b3b543e9e686f438e8cf9cd2",
-        "Node name for S&R": "GeomPackPreviewMeshDual"
-      },
-      "widgets_values": [
-        "side_by_side",
-        "fields",
-        1,
-        1,
-        ""
+        true,
+        42,
+        "fixed"
       ]
     }
   ],
@@ -223,42 +297,50 @@
       "TRIPOSF_MODEL"
     ],
     [
-      4,
+      11,
       5,
+      0,
+      10,
+      0,
+      "TRIMESH"
+    ],
+    [
+      12,
+      10,
+      0,
+      9,
+      0,
+      "TRIMESH"
+    ],
+    [
+      13,
+      10,
       0,
       2,
       0,
       "TRIMESH"
     ],
     [
-      5,
-      5,
-      0,
-      6,
-      0,
-      "TRIMESH"
-    ],
-    [
-      6,
+      14,
       3,
       0,
-      6,
-      1,
+      12,
+      0,
       "TRIMESH"
     ]
   ],
   "groups": [],
   "config": {},
   "extra": {
-    "workflowRendererVersion": "LG",
     "ds": {
-      "scale": 1,
+      "scale": 0.9090909090909091,
       "offset": [
-        -158.5604349664843,
-        120.87461418699223
+        -81.25136825143015,
+        -63.166622236883974
       ]
     },
-    "frontendVersion": "1.34.8"
+    "frontendVersion": "1.34.8",
+    "workflowRendererVersion": "LG"
   },
   "version": 0.4
 }

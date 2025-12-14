@@ -30,7 +30,7 @@ class TripoSFProcess:
             "optional": {
                 "pruning": ("BOOLEAN", {
                     "default": False,
-                    "tooltip": "Enable for open surfaces (cloth, leaves, hair)"
+                    "tooltip": "Enable for open surfaces (cloth, leaves, hair). Removes low-probability voxels to prevent floating artifacts when reconstructing non-watertight geometry."
                 }),
                 "seed": ("INT", {
                     "default": 0,
