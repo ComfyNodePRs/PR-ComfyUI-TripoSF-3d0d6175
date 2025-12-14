@@ -22,8 +22,8 @@ def get_triposf_path() -> Path:
     Returns:
         Path to TripoSF directory
     """
-    # TripoSF is at the same level as ComfyUI-TripoSF
-    triposf_path = Path(__file__).parent.parent.parent / "TripoSF"
+    # TripoSF is vendored inside ComfyUI-TripoSF
+    triposf_path = Path(__file__).parent.parent / "TripoSF"
     return triposf_path
 
 
