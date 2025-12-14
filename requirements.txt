@@ -1,5 +1,4 @@
 # ComfyUI-TripoSF requirements
-# Note: These should already be installed if TripoSF is set up
 
 # Core dependencies
 trimesh>=4.5.0
@@ -7,6 +6,8 @@ open3d>=0.18.0
 numpy>=1.22.0
 omegaconf>=2.3.0
 safetensors
+easydict
+jaxtyping
 
 # HuggingFace for model downloading
 huggingface_hub

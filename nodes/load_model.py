@@ -197,20 +197,20 @@ class DownloadAndLoadTripoSFModel:
 
             hf_hub_download(
                 repo_id=repo_id,
-                filename=f"ckpts/{filename}",
+                filename=f"vae/{filename}",
                 local_dir=str(target_dir),
                 local_dir_use_symlinks=False,
             )
 
-            # Move from ckpts subdirectory to target dir
-            downloaded_path = target_dir / "ckpts" / filename
+            # Move from vae subdirectory to target dir
+            downloaded_path = target_dir / "vae" / filename
             if downloaded_path.exists():
                 import shutil
                 shutil.move(str(downloaded_path), str(target_dir / filename))
-                # Clean up ckpts dir if empty
-                ckpts_dir = target_dir / "ckpts"
-                if ckpts_dir.exists() and not list(ckpts_dir.iterdir()):
-                    ckpts_dir.rmdir()
+                # Clean up vae dir if empty
+                vae_dir = target_dir / "vae"
+                if vae_dir.exists() and not list(vae_dir.iterdir()):
+                    vae_dir.rmdir()
 
             print(f"[TripoSF] Download complete: {target_dir / filename}")
 
