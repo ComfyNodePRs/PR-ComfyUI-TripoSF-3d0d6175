@@ -3,9 +3,8 @@
 import time
 import torch
 import trimesh
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
-from .utils import tensors_to_trimesh
 from triposf.modules import sparse as sp
 
 
@@ -14,7 +13,9 @@ class TripoSFDecode:
     Decode TripoSF latent representation back to mesh.
 
     This node runs the decoder portion of TripoSF VAE to reconstruct
-    a high-resolution mesh from the latent representation.
+    a high-resolution mesh from the latent representation. Optionally
+    restores the mesh to its original scale/position if transform_stats
+    are provided.
     """
 
     @classmethod
@@ -29,6 +30,9 @@ class TripoSFDecode:
                 }),
             },
             "optional": {
+                "transform_stats": ("TRIPOSF_TRANSFORM_STATS", {
+                    "tooltip": "Transform stats from TripoSF Encode to restore original scale/position"
+                }),
                 "pruning": ("BOOLEAN", {
                     "default": False,
                     "tooltip": "Enable for open surfaces (cloth, leaves, hair). Removes low-probability voxels."
@@ -41,12 +45,13 @@ class TripoSFDecode:
     OUTPUT_TOOLTIPS = ("Reconstructed mesh from latent space",)
     FUNCTION = "decode"
     CATEGORY = "TripoSF"
-    DESCRIPTION = "Decode TripoSF latent representation to high-resolution mesh."
+    DESCRIPTION = "Decode TripoSF latent representation to mesh. Pass transform_stats to restore original scale/position."
 
     def decode(
         self,
         model: Dict[str, Any],
         latent: Dict[str, Any],
+        transform_stats: Optional[Dict[str, Any]] = None,
         pruning: bool = False,
     ):
         """
@@ -55,6 +60,7 @@ class TripoSFDecode:
         Args:
             model: Model wrapper dict from load_model
             latent: Latent representation from encode
+            transform_stats: Optional transform stats to restore original scale/position
             pruning: Enable pruning for open surfaces
 
         Returns:
@@ -112,6 +118,21 @@ class TripoSFDecode:
             faces=faces
         )
 
+        print(f"[TripoSF] Output mesh: {len(output_mesh.vertices)} vertices, {len(output_mesh.faces)} faces")
+
+        # Apply inverse transform if transform_stats provided
+        if transform_stats is not None:
+            center = transform_stats["center"]
+            scale = transform_stats["scale"]
+
+            # Inverse of normalization:
+            # 1. Scale back
+            output_mesh.apply_scale(scale)
+            # 2. Translate back
+            output_mesh.apply_translation(center)
+
+            print(f"[TripoSF] Restored to original scale (scale={scale:.4f})")
+
         # Add metadata
         output_mesh.metadata.update({
             "source": "triposf_decode",
@@ -120,13 +141,12 @@ class TripoSFDecode:
             "num_latent_voxels": num_voxels,
             "output_vertices": len(output_mesh.vertices),
             "output_faces": len(output_mesh.faces),
+            "restored_transform": transform_stats is not None,
         })
 
         # Preserve source metadata if available
         if "metadata" in latent and "source" in latent["metadata"]:
             output_mesh.metadata["original_source"] = latent["metadata"]["source"]
-
-        print(f"[TripoSF] Output mesh: {len(output_mesh.vertices)} vertices, {len(output_mesh.faces)} faces")
 
         return (output_mesh,)
 

@@ -16,6 +16,9 @@ dependencies = [
     # HuggingFace for model downloading
     "huggingface-hub",
 
+    # Optimal transport for latent interpolation
+    "POT>=0.9.0",
+
     # Note: TripoSF requires additional dependencies that should be installed separately:
     # - torch-scatter>=2.1.0
     # - spconv

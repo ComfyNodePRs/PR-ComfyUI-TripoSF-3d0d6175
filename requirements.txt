@@ -12,6 +12,9 @@ jaxtyping
 # HuggingFace for model downloading
 huggingface_hub
 
+# Optimal transport for latent interpolation
+POT>=0.9.0
+
 # TripoSF specific (should be installed with TripoSF)
 # torch-scatter>=2.1.0
 # spconv

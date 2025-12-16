@@ -132,7 +132,7 @@ def tensors_to_trimesh(
     return mesh
 
 
-def normalize_mesh_trimesh(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
+def normalize_mesh_trimesh(mesh: trimesh.Trimesh) -> Tuple[trimesh.Trimesh, Dict[str, Any]]:
     """
     Normalize a trimesh to fit in [-0.5, 0.5] bounding box.
 
@@ -140,20 +140,27 @@ def normalize_mesh_trimesh(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
         mesh: Input trimesh
 
     Returns:
-        Normalized trimesh (copy)
+        Tuple of (normalized trimesh copy, transform_stats dict)
+        transform_stats contains 'center' and 'scale' for reversing the transform
     """
     # Make a copy to avoid modifying original
     mesh = mesh.copy()
 
     # Center the mesh
-    center = mesh.bounding_box.centroid
+    center = mesh.bounding_box.centroid.copy()
     mesh.apply_translation(-center)
 
     # Scale to fit in [-0.5, 0.5]
     scale = max(mesh.bounding_box.extents)
-    mesh.apply_scale(2.0 / scale * 0.5)
+    mesh.apply_scale(1.0 / scale)  # 2.0/scale*0.5 = 1.0/scale
 
-    return mesh
+    # Store transform stats for later reversal
+    transform_stats = {
+        "center": center.tolist(),
+        "scale": float(scale),
+    }
+
+    return mesh, transform_stats
 
 
 def save_temp_mesh(mesh: trimesh.Trimesh, prefix: str = "triposf_temp") -> str:
