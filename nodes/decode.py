@@ -5,10 +5,7 @@ import torch
 import trimesh
 from typing import Any, Dict
 
-from .utils import setup_triposf_imports, tensors_to_trimesh
-
-# Setup imports for TripoSF modules
-setup_triposf_imports()
+from .utils import tensors_to_trimesh
 from triposf.modules import sparse as sp
 
 

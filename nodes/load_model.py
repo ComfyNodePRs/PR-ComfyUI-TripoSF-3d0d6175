@@ -7,9 +7,7 @@ from typing import Any
 
 from .utils import (
     _MODEL_CACHE,
-    get_triposf_path,
     get_triposf_models_path,
-    setup_triposf_imports,
     get_device,
     get_dtype,
 )
@@ -89,17 +87,8 @@ class DownloadAndLoadTripoSFModel:
         # Get config path
         config_path = self._get_config_path(model)
 
-        # Setup imports
-        setup_triposf_imports()
-
         # Load model
-        try:
-            from inference import TripoSFVAEInference
-        except ImportError as e:
-            raise ImportError(
-                f"Failed to import TripoSFVAEInference: {e}\n"
-                "Please ensure TripoSF is properly installed."
-            ) from e
+        from inference import TripoSFVAEInference
 
         # Update config with checkpoint path
         from omegaconf import OmegaConf
@@ -129,9 +118,10 @@ class DownloadAndLoadTripoSFModel:
     @classmethod
     def _get_config_path(cls, model_name: str) -> Path:
         """Get path to config file."""
-        triposf_path = get_triposf_path()
+        # configs/ is in the ComfyUI-TripoSF root
+        package_root = Path(__file__).parent.parent
         config_map = {
-            "TripoSFVAE_1024": triposf_path / "configs" / "TripoSFVAE_1024.yaml",
+            "TripoSFVAE_1024": package_root / "configs" / "TripoSFVAE_1024.yaml",
         }
         if model_name not in config_map:
             raise ValueError(f"Unknown model: {model_name}")

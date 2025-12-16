@@ -12,6 +12,14 @@ Nodes:
 Integrates with GeometryPack's TRIMESH type for seamless mesh pipeline.
 """
 
+import sys
+from pathlib import Path
+
+# Add package root to sys.path so triposf can be imported as top-level module
+_package_root = Path(__file__).parent
+if str(_package_root) not in sys.path:
+    sys.path.insert(0, str(_package_root))
+
 from .nodes import NODE_CLASS_MAPPINGS, NODE_DISPLAY_NAME_MAPPINGS
 
 __all__ = ['NODE_CLASS_MAPPINGS', 'NODE_DISPLAY_NAME_MAPPINGS']

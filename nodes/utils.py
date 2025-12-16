@@ -23,7 +23,7 @@ def get_triposf_path() -> Path:
         Path to TripoSF directory
     """
     # TripoSF is vendored inside ComfyUI-TripoSF
-    triposf_path = Path(__file__).parent.parent / "TripoSF"
+    triposf_path = Path(__file__).parent.parent
     return triposf_path
 
 

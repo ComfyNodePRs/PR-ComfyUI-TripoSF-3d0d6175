@@ -4,10 +4,6 @@ import time
 import torch
 from typing import Any, Dict
 
-from .utils import setup_triposf_imports
-
-# Setup imports for TripoSF modules
-setup_triposf_imports()
 from triposf.modules import sparse as sp
 
 
