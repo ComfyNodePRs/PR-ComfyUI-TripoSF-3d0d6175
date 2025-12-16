@@ -84,6 +84,7 @@ class TripoSFInterpolateLatent:
         latent_b: Dict[str, Any],
         method: str = "geomloss",
         epsilon: float = 0.01,
+        feature_weight: float = 0.5,
         t_value: float = 0.5,
     ):
         """
@@ -94,13 +95,14 @@ class TripoSFInterpolateLatent:
             latent_b: Target latent dict from TripoSFEncode
             method: OT algorithm to use
             epsilon: Regularization for sinkhorn/geomloss
+            feature_weight: Weight for feature similarity (0=spatial only, 1=features only)
             t_value: Interpolation position (0=source, 0.5=middle, 1=target)
 
         Returns:
             Tuple containing interpolated TRIPOSF_LATENT dict
         """
         # geomloss method uses GPU-batched softmax (no extra library needed)
-        if method not in ["linear", "geomloss"] and not POT_AVAILABLE:
+        if method not in ["linear", "geomloss", "geomloss_feat"] and not POT_AVAILABLE:
             raise ImportError(
                 f"POT library required for '{method}' method. "
                 "Install with: pip install POT"
@@ -149,6 +151,14 @@ class TripoSFInterpolateLatent:
             # GPU-batched soft correspondences
             target_coords_geo, target_feats_geo = self._geomloss_correspondences(
                 coords_a_norm, coords_b_norm, feats_a, feats_b, epsilon, device
+            )
+            interp_coords = (1 - t) * coords_a + t * (target_coords_geo * resolution)
+            interp_feats = (1 - t) * feats_a + t * target_feats_geo
+        elif method == "geomloss_feat":
+            # GPU-batched soft correspondences (spatial + feature weighted)
+            target_coords_geo, target_feats_geo = self._geomloss_feat_correspondences(
+                coords_a_norm, coords_b_norm, feats_a, feats_b,
+                epsilon, feature_weight, device
             )
             interp_coords = (1 - t) * coords_a + t * (target_coords_geo * resolution)
             interp_feats = (1 - t) * feats_a + t * target_feats_geo
@@ -206,6 +216,7 @@ class TripoSFInterpolateLatent:
                 "interpolation_method": method,
                 "t_value": t_value,
                 "epsilon": epsilon,
+                "feature_weight": feature_weight if method == "geomloss_feat" else None,
                 "source_voxels": N,
                 "target_voxels": M,
                 "interpolation_time": elapsed,
@@ -351,6 +362,91 @@ class TripoSFInterpolateLatent:
             weights = torch.softmax(-dist_sq / epsilon, dim=1)  # (B, M)
 
             # Weighted target coordinates and features
+            target_coords_batch = weights @ coords_b_gpu  # (B, 3)
+            target_feats_batch = weights @ feats_b_gpu    # (B, C)
+
+            target_coords_list.append(target_coords_batch.cpu())
+            target_feats_list.append(target_feats_batch.cpu())
+
+            pbar.update_absolute(end)
+
+        target_coords = torch.cat(target_coords_list, dim=0)
+        target_feats = torch.cat(target_feats_list, dim=0)
+
+        return target_coords, target_feats
+
+    def _geomloss_feat_correspondences(
+        self,
+        coords_a: torch.Tensor,
+        coords_b: torch.Tensor,
+        feats_a: torch.Tensor,
+        feats_b: torch.Tensor,
+        epsilon: float,
+        feature_weight: float,
+        device: str,
+        batch_size: int = 2000,
+    ) -> tuple:
+        """
+        Compute soft correspondences using combined spatial + feature distance.
+
+        Uses weighted combination:
+        - feature_weight = 0.0: Pure spatial (same as _geomloss_correspondences)
+        - feature_weight = 0.5: Balanced spatial + feature matching
+        - feature_weight = 1.0: Pure feature matching
+
+        Args:
+            coords_a: Source coordinates, normalized [0,1], shape (N, 3)
+            coords_b: Target coordinates, normalized [0,1], shape (M, 3)
+            feats_a: Source features, shape (N, C)
+            feats_b: Target features, shape (M, C)
+            epsilon: Regularization parameter for softmax
+            feature_weight: Blend weight (0=spatial, 1=features)
+            device: Compute device
+            batch_size: Batch size for memory efficiency
+
+        Returns:
+            Tuple of (target_coords, target_feats)
+        """
+        N = len(coords_a)
+        M = len(coords_b)
+
+        # Move to GPU
+        coords_a_gpu = coords_a.to(device)
+        coords_b_gpu = coords_b.to(device)
+        feats_a_gpu = feats_a.to(device)
+        feats_b_gpu = feats_b.to(device)
+
+        # L2-normalize features for comparable scale with spatial coords
+        feats_a_norm = torch.nn.functional.normalize(feats_a_gpu, p=2, dim=-1)
+        feats_b_norm = torch.nn.functional.normalize(feats_b_gpu, p=2, dim=-1)
+
+        target_coords_list = []
+        target_feats_list = []
+
+        pbar = ProgressBar(N)
+        print(f"[TripoSF] Computing geomloss_feat correspondences (feature_weight={feature_weight:.2f})...")
+
+        for start in range(0, N, batch_size):
+            end = min(start + batch_size, N)
+            coords_batch = coords_a_gpu[start:end]  # (B, 3)
+            feats_batch = feats_a_norm[start:end]   # (B, C)
+
+            # Compute spatial distance: (B, M)
+            spatial_dist_sq = torch.cdist(coords_batch, coords_b_gpu, p=2).pow(2)
+
+            # Compute feature distance: (B, M)
+            feature_dist_sq = torch.cdist(feats_batch, feats_b_norm, p=2).pow(2)
+
+            # Combined distance with weighting
+            combined_dist_sq = (
+                (1.0 - feature_weight) * spatial_dist_sq +
+                feature_weight * feature_dist_sq
+            )
+
+            # Softmax weights based on combined distance
+            weights = torch.softmax(-combined_dist_sq / epsilon, dim=1)  # (B, M)
+
+            # Weighted target coordinates and features (use original features)
             target_coords_batch = weights @ coords_b_gpu  # (B, 3)
             target_feats_batch = weights @ feats_b_gpu    # (B, C)
 
