@@ -1,6 +1,6 @@
 # ComfyUI-TripoSF
 
-ComfyUI nodes for **TripoSF** - high-resolution 3D mesh reconstruction (up to 1024³) with arbitrary topology support including open surfaces.
+ComfyUI nodes for **TripoSF** - high-resolution 3D mesh encoding/decoding (up to 1024³) with arbitrary topology support including open surfaces.
 
 ## Nodes
 
