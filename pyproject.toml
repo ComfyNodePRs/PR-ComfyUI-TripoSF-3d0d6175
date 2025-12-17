@@ -1,6 +1,6 @@
 [project]
 name = "comfyui-triposf"
-description = "ComfyUI wrapper for TripoSF: high-resolution 3D mesh reconstruction (up to 1024³) with arbitrary topology support including open surfaces."
+description = "ComfyUI wrapper for TripoSF: high-resolution 3D mesh encoder/decoder with arbitrary topology support. Of dubious importance atm"
 version = "0.0.1"
 license = { text = "MIT" }
 requires-python = ">=3.10"
@@ -12,6 +12,8 @@ dependencies = [
     "numpy>=1.22.0",
     "omegaconf>=2.3.0",
     "safetensors",
+    "easydict",
+    "jaxtyping",
 
     # HuggingFace for model downloading
     "huggingface-hub",
